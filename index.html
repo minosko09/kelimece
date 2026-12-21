@@ -1,0 +1,89 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kelimece</title><meta name="theme-color" content="#1e1d2b">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#1e1d2b;color:#e6e3f0;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 10px) 6px calc(env(safe-area-inset-bottom) + 10px);height:100dvh;touch-action:manipulation}
+header{width:100%;max-width:480px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:1.3rem}
+button{font:inherit;border:0;border-radius:7px;background:#4a4763;color:inherit;font-weight:700}
+header button{padding:8px 12px}
+#msg{min-height:1.4em;text-align:center;color:#f0c6a8}
+#board{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(88vw,44dvh,340px)}
+.t{aspect-ratio:1;border:2px solid #3b3950;border-radius:10px;display:grid;place-items:center;font-size:1.7rem;font-weight:700}
+.g{background:#a8d5ba!important;color:#1e1d2b;border-color:#a8d5ba!important}
+.y{background:#f2dc9b!important;color:#1e1d2b;border-color:#f2dc9b!important}
+.x{background:#2d2b3d!important;color:#77738f;border-color:#2d2b3d!important}
+#kb{width:100%;max-width:480px}
+.r{display:flex;gap:4px;margin-top:6px}
+.r button{flex:1;height:52px;padding:0;min-width:0}
+.r .w{flex:1.6;font-size:.8rem}
+</style></head><body>
+<header><h1>Kelimece</h1><button id="new">Yeni kelime</button></header>
+<div id="board"></div><p id="msg" aria-live="polite">Kelimeler yükleniyor…</p><div id="kb"></div>
+<script>
+const URL_='https://raw.githubusercontent.com/CanNuhlar/Turkce-Kelime-Listesi/master/turkce_kelime_listesi.txt';
+const COMMON=`kalem kitap masal deniz güneş bulut çiçek ağaç yazar okul araba bahçe duvar kapak sabah akşam gece bebek çocuk anne kadın erkek insan hayat dünya zaman saat hafta yıldız toprak orman nehir köprü şehir sokak cadde evlat kardeş dayı hala teyze amca yenge damat gelin düğün hediye pasta şeker çorba pilav börek simit peynir zeytin yumurta ekmek meyve sebze elma armut kiraz çilek karpuz kavun limon üzüm incir kayısı biber soğan havuç marul kabak kedi köpek tavuk horoz koyun inek aslan kaplan yılan balık serçe güvercin karga leylek tavşan sincap arı böcek kartal kumru yatak yorgan halı perde koltuk dolap tabak çatal kaşık bıçak bardak havlu sabun tarak ayna resim müzik şarkı türkü davul kaval roman hikâye şiir sayfa satır harf cümle sözlük defter silgi boya fırça makas kumaş iplik düğme çorap ceket gömlek kazak yelek şapka kemer yüzük kolye bilek parmak dudak yanak burun kulak boyun omuz göğüs karın bacak ayak tırnak kalp beyin doktor hasta ilaç polis asker pilot aşçı terzi berber çiftçi bakkal manav kasap fırın market pazar banka postane müze sinema tiyatro otel liman vapur gemi uçak tren metro bisiklet yolcu bilet valiz harita pusula dağcı tepe vadi ova göl ada kıyı kumsal dalga rüzgar yağmur dolu ayaz sıcak soğuk serin bahar kasım aralık ekim nisan mayıs eylül salı cuma sevgi saygı umut korku öfke sevinç hüzün merak huzur barış savaş kavga oyun top kale takım maç hakem spor yarış ödül kupa`;
+const norm=w=>w.toLocaleLowerCase('tr').replace(/â/g,'a').replace(/î/g,'i').replace(/û/g,'u');
+const ok=w=>/^[abcçdefgğhıijklmnoöprsştuüvyz]{5}$/.test(w);
+const up=c=>c.toLocaleUpperCase('tr');
+const answers=[...new Set(COMMON.split(/\s+/).map(norm).filter(ok))];
+let dict,secret,row,cur,over;
+const $=id=>document.getElementById(id),say=t=>$('msg').textContent=t;
+function start(){
+ secret=answers[Math.random()*answers.length|0];row=0;cur='';over=false;
+ $('board').innerHTML='<div class="t"></div>'.repeat(30);
+ document.querySelectorAll('#kb button').forEach(b=>b.classList.remove('g','y','x'));
+ say('5 harfli kelimeyi bul');
+}
+function press(k){
+ if(over||!dict)return;
+ const tiles=$('board').children;
+ if(k==='Sil')cur=cur.slice(0,-1);
+ else if(k==='Gir')return submit();
+ else if(cur.length<5)cur+=k;
+ for(let i=0;i<5;i++)tiles[row*5+i].textContent=cur[i]?up(cur[i]):'';
+}
+function submit(){
+ if(cur.length<5)return say('5 harf yazmalısın');
+ if(!dict.has(cur))return say('Bu kelime listede yok');
+ const res=Array(5).fill('x'),left={};
+ for(let i=0;i<5;i++)if(cur[i]===secret[i])res[i]='g';else left[secret[i]]=(left[secret[i]]||0)+1;
+ for(let i=0;i<5;i++)if(res[i]!=='g'&&left[cur[i]]){res[i]='y';left[cur[i]]--}
+ res.forEach((r,i)=>{
+  $('board').children[row*5+i].classList.add(r);
+  const b=document.querySelector(`[data-k="${cur[i]}"]`);
+  if(r==='g'){b.classList.remove('y','x');b.classList.add('g')}
+  else if(!b.classList.contains('g')){if(r==='y'){b.classList.remove('x');b.classList.add('y')}else if(!b.classList.contains('y'))b.classList.add('x')}
+ });
+ if(cur===secret){over=true;say('Bildin! 🎉')}
+ else if(++row===6){over=true;say('Kelime: '+up(secret))}
+ else say('');
+ cur='';
+}
+['ertyuıopğü','asdfghjklşi','zcvbnmöç'].forEach((s,n)=>{
+ const d=document.createElement('div');d.className='r';
+ const keys=[...s];if(n===2){keys.unshift('Gir');keys.push('Sil')}
+ keys.forEach(k=>{const b=document.createElement('button');b.textContent=k.length>1?k:up(k);b.dataset.k=k;if(k.length>1)b.className='w';b.onclick=()=>{press(k);b.blur()};d.append(b)});
+ $('kb').append(d);
+});
+$('new').onclick=e=>{if(dict)start();e.target.blur()};
+async function load(){
+ let list;
+ try{list=JSON.parse(localStorage.getItem('dict'))}catch(e){}
+ if(!list){
+  try{
+   const r=await fetch(URL_);if(!r.ok)throw 0;
+   list=(await r.text()).split('\n').map(s=>s.trim()).filter(s=>s&&s[0]===s[0].toLocaleLowerCase('tr')).map(norm).filter(ok);
+   if(list.length<100)throw 0;
+   try{localStorage.setItem('dict',JSON.stringify(list))}catch(e){}
+  }catch(e){say('Liste indirilemedi. İnterneti açıp sayfayı yenile.');return}
+ }
+ dict=new Set([...list,...answers]);start();
+}
+load();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
