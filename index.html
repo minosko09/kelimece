@@ -12,17 +12,25 @@ h1{font-size:1.3rem}
 button{font:inherit;border:0;border-radius:7px;background:#4a4763;color:inherit;font-weight:700}
 header button{padding:8px 12px}
 #msg{min-height:1.4em;text-align:center;color:#f0c6a8}
-#board{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(88vw,44dvh,340px)}
+#board{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(88vw,36dvh,330px)}
+#minem{width:min(40vw,160px);height:12dvh;flex:none;fill:#d9b8e8}
+.flip{animation:flip .5s ease-in-out}
+@keyframes flip{50%{transform:rotateX(90deg)}}
+.pop{animation:pop .12s}
+@keyframes pop{50%{transform:scale(1.08)}}
+.r button{transition:transform .08s,filter .08s}
+.r button:active,.r button.tap{transform:scale(.86);filter:brightness(1.6)}
 .t{aspect-ratio:1;border:2px solid #3b3950;border-radius:10px;display:grid;place-items:center;font-size:1.7rem;font-weight:700}
 .g{background:#a8d5ba!important;color:#1e1d2b;border-color:#a8d5ba!important}
 .y{background:#f2dc9b!important;color:#1e1d2b;border-color:#f2dc9b!important}
 .x{background:#2d2b3d!important;color:#77738f;border-color:#2d2b3d!important}
 #kb{width:100%;max-width:480px}
-.r{display:flex;gap:4px;margin-top:6px}
+.r{display:flex;gap:3px;margin-top:6px}
 .r button{flex:1;height:52px;padding:0;min-width:0}
 .r .w{flex:1.6;font-size:.8rem}
 </style></head><body>
 <header><h1>Kelimece</h1><button id="new">Yeni kelime</button></header>
+<svg id="minem" viewBox="0 0 60 20" preserveAspectRatio="none" role="img" aria-label="minem"><text x="30" y="16" text-anchor="middle" font-size="20" font-weight="700" textLength="56" lengthAdjust="spacingAndGlyphs">minem</text></svg>
 <div id="board"></div><p id="msg" aria-live="polite">Kelimeler yükleniyor…</p><div id="kb"></div>
 <script>
 const URL_='https://raw.githubusercontent.com/CanNuhlar/Turkce-Kelime-Listesi/master/turkce_kelime_listesi.txt';
@@ -31,7 +39,7 @@ const norm=w=>w.toLocaleLowerCase('tr').replace(/â/g,'a').replace(/î/g,'i').re
 const ok=w=>/^[abcçdefgğhıijklmnoöprsştuüvyz]{5}$/.test(w);
 const up=c=>c.toLocaleUpperCase('tr');
 const answers=[...new Set(COMMON.split(/\s+/).map(norm).filter(ok))];
-let dict,secret,row,cur,over;
+let dict,secret,row,cur,over,busy;
 const $=id=>document.getElementById(id),say=t=>$('msg').textContent=t;
 function start(){
  secret=answers[Math.random()*answers.length|0];row=0;cur='';over=false;
@@ -40,12 +48,12 @@ function start(){
  say('5 harfli kelimeyi bul');
 }
 function press(k){
- if(over||!dict)return;
+ if(over||busy||!dict)return;
  const tiles=$('board').children;
  if(k==='Sil')cur=cur.slice(0,-1);
  else if(k==='Gir')return submit();
  else if(cur.length<5)cur+=k;
- for(let i=0;i<5;i++)tiles[row*5+i].textContent=cur[i]?up(cur[i]):'';
+ for(let i=0;i<5;i++){const t=tiles[row*5+i],v=cur[i]?up(cur[i]):'';if(t.textContent!==v){t.textContent=v;t.classList.remove('pop');if(v)t.classList.add('pop')}}
 }
 function submit(){
  if(cur.length<5)return say('5 harf yazmalısın');
@@ -53,24 +61,32 @@ function submit(){
  const res=Array(5).fill('x'),left={};
  for(let i=0;i<5;i++)if(cur[i]===secret[i])res[i]='g';else left[secret[i]]=(left[secret[i]]||0)+1;
  for(let i=0;i<5;i++)if(res[i]!=='g'&&left[cur[i]]){res[i]='y';left[cur[i]]--}
- res.forEach((r,i)=>{
-  $('board').children[row*5+i].classList.add(r);
-  const b=document.querySelector(`[data-k="${cur[i]}"]`);
-  if(r==='g'){b.classList.remove('y','x');b.classList.add('g')}
-  else if(!b.classList.contains('g')){if(r==='y'){b.classList.remove('x');b.classList.add('y')}else if(!b.classList.contains('y'))b.classList.add('x')}
- });
- if(cur===secret){over=true;say('Bildin! 🎉')}
- else if(++row===6){over=true;say('Kelime: '+up(secret))}
- else say('');
- cur='';
+ busy=true;
+ const guess=cur,base=row*5;
+ res.forEach((r,i)=>setTimeout(()=>{
+  const t=$('board').children[base+i];
+  t.classList.remove('pop');t.classList.add('flip');
+  setTimeout(()=>t.classList.add(r),250);
+ },i*300));
+ setTimeout(()=>{
+  res.forEach((r,i)=>{
+   const b=document.querySelector(`[data-k="${guess[i]}"]`);
+   if(r==='g'){b.classList.remove('y','x');b.classList.add('g')}
+   else if(!b.classList.contains('g')){if(r==='y'){b.classList.remove('x');b.classList.add('y')}else if(!b.classList.contains('y'))b.classList.add('x')}
+  });
+  if(guess===secret){over=true;say('Bildin! 🎉')}
+  else if(++row===6){over=true;say('Kelime: '+up(secret))}
+  else say('');
+  cur='';busy=false;
+ },1750);
 }
-['ertyuıopğü','asdfghjklşi','zcvbnmöç'].forEach((s,n)=>{
+['qwertyuıopğü','asdfghjklşi','zxcvbnmöç'].forEach((s,n)=>{
  const d=document.createElement('div');d.className='r';
  const keys=[...s];if(n===2){keys.unshift('Gir');keys.push('Sil')}
- keys.forEach(k=>{const b=document.createElement('button');b.textContent=k.length>1?k:up(k);b.dataset.k=k;if(k.length>1)b.className='w';b.onclick=()=>{press(k);b.blur()};d.append(b)});
+ keys.forEach(k=>{const b=document.createElement('button');b.textContent=k.length>1?k:up(k);b.dataset.k=k;if(k.length>1)b.className='w';b.onclick=()=>{b.classList.add('tap');setTimeout(()=>b.classList.remove('tap'),120);press(k);b.blur()};d.append(b)});
  $('kb').append(d);
 });
-$('new').onclick=e=>{if(dict)start();e.target.blur()};
+$('new').onclick=e=>{if(dict&&!busy)start();e.target.blur()};
 async function load(){
  let list;
  try{list=JSON.parse(localStorage.getItem('dict'))}catch(e){}
