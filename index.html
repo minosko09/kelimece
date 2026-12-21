@@ -8,12 +8,11 @@
 html,body{height:100%}
 body{background:#1e1d2b;color:#e6e3f0;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 10px) 6px calc(env(safe-area-inset-bottom) + 10px);height:100dvh;touch-action:manipulation}
 header{width:100%;max-width:480px;display:flex;justify-content:space-between;align-items:center}
-h1{font-size:1.3rem}
+h1{font-size:1.3rem;color:#d9b8e8}
 button{font:inherit;border:0;border-radius:7px;background:#4a4763;color:inherit;font-weight:700}
 header button{padding:8px 12px}
 #msg{min-height:1.4em;text-align:center;color:#f0c6a8}
-#board{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(88vw,36dvh,330px)}
-#minem{width:min(40vw,160px);height:12dvh;flex:none;fill:#d9b8e8}
+#board{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(88vw,44dvh,340px)}
 .flip{animation:flip .5s ease-in-out}
 @keyframes flip{50%{transform:rotateX(90deg)}}
 .pop{animation:pop .12s}
@@ -29,8 +28,7 @@ header button{padding:8px 12px}
 .r button{flex:1;height:52px;padding:0;min-width:0}
 .r .w{flex:1.6;font-size:.8rem}
 </style></head><body>
-<header><h1>Kelimece</h1><button id="new">Yeni kelime</button></header>
-<svg id="minem" viewBox="0 0 60 20" preserveAspectRatio="none" role="img" aria-label="minem"><text x="30" y="16" text-anchor="middle" font-size="20" font-weight="700" textLength="56" lengthAdjust="spacingAndGlyphs">minem</text></svg>
+<header><h1>MineArt</h1><button id="new">Yeni kelime</button></header>
 <div id="board"></div><p id="msg" aria-live="polite">Kelimeler yükleniyor…</p><div id="kb"></div>
 <script>
 const URL_='https://raw.githubusercontent.com/CanNuhlar/Turkce-Kelime-Listesi/master/turkce_kelime_listesi.txt';
