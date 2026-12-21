@@ -28,7 +28,7 @@ header button{padding:8px 12px}
 .r button{flex:1;height:52px;padding:0;min-width:0}
 .r .w{flex:1.6;font-size:.8rem}
 </style></head><body>
-<header><h1>MineArt</h1><button id="new">Yeni kelime</button></header>
+<header><h1>MineArt</h1><div><button id="quit">Pes et</button> <button id="new">Yeni kelime</button></div></header>
 <div id="board"></div><p id="msg" aria-live="polite">Kelimeler yükleniyor…</p><div id="kb"></div>
 <script>
 const URL_='https://raw.githubusercontent.com/CanNuhlar/Turkce-Kelime-Listesi/master/turkce_kelime_listesi.txt';
@@ -92,6 +92,7 @@ function submit(){
  keys.forEach(k=>{const b=document.createElement('button');b.textContent=k.length>1?k:up(k);b.dataset.k=k;if(k.length>1)b.className='w';b.onclick=()=>{b.classList.add('tap');setTimeout(()=>b.classList.remove('tap'),120);press(k);b.blur()};d.append(b)});
  $('kb').append(d);
 });
+$('quit').onclick=e=>{e.target.blur();if(!dict||busy||over)return;over=true;say('Kelime: '+up(secret))};
 $('new').onclick=e=>{if(dict&&!busy)start();e.target.blur()};
 async function load(){
  let list;
