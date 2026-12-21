@@ -1,1 +1,1 @@
-bal yanak için wordle denemesidir.
+bal yanak için wordle.
